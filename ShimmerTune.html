@@ -1,0 +1,1967 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Shimmer Tune</title>
+  <link rel="preconnect" href="https://v1.jinrishici.com" crossorigin />
+  <link rel="dns-prefetch" href="https://v1.jinrishici.com" />
+  <link rel="preconnect" href="https://international.v1.hitokoto.cn" crossorigin />
+  <link rel="dns-prefetch" href="https://international.v1.hitokoto.cn" />
+  <style>
+    :root {
+      --bg-deep: #0b0e17;
+      --bg-grad-1: #12162a;
+      --bg-grad-2: #1a1f35;
+      --bg-grad-3: #0d1020;
+      --glass-bg: rgba(22, 27, 46, 0.55);
+      --glass-bg-strong: rgba(30, 36, 58, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --glass-border-soft: rgba(255, 255, 255, 0.05);
+      --ink: #f0f2f8;
+      --ink-soft: #9aa3b8;
+      --ink-dim: #6b7389;
+      --gold: #e6c27a;
+      --gold-2: #f7e3b5;
+      --pink: #e8a0b4;
+      --pink-2: #f5c6d0;
+      --accent-grad: linear-gradient(135deg, #e6c27a 0%, #e8a0b4 100%);
+      --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      --shadow-float: 0 20px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --radius-sm: 12px;
+      --radius: 20px;
+      --radius-lg: 28px;
+      --blur: 22px;
+      --transition: 0.32s cubic-bezier(0.2, 0, 0, 1);
+      --dock-height: 78px;
+      --dock-bottom: 16px;
+      --app-pad-bottom: 120px;
+      --fs-cover-size: 260px;
+      --fs-title-size: 24px;
+      --fs-lyric-size: 17px;
+      --fs-lyric-active-size: 20px;
+      --fs-theme-1: #12162a;
+      --fs-theme-2: #1a1f35;
+      --icon-glow: drop-shadow(0 0 12px rgba(230, 194, 122, 0.8)) drop-shadow(0 0 24px rgba(232, 160, 180, 0.4));
+    }
+    @media (min-width: 1440px) {
+      :root {
+        --fs-cover-size: 320px;
+        --fs-title-size: 28px;
+        --fs-lyric-size: 19px;
+        --fs-lyric-active-size: 23px;
+      }
+    }
+    @media (max-width: 960px) {
+      :root {
+        --fs-cover-size: 220px;
+        --fs-title-size: 21px;
+        --fs-lyric-size: 16px;
+        --fs-lyric-active-size: 18px;
+      }
+    }
+    @media (max-width: 640px) {
+      :root {
+        --dock-height: 66px;
+        --dock-bottom: 10px;
+        --app-pad-bottom: 100px;
+        --fs-cover-size: 160px;
+        --fs-title-size: 18px;
+        --fs-lyric-size: 15px;
+        --fs-lyric-active-size: 17px;
+      }
+    }
+    @media (max-height: 600px) {
+      :root {
+        --fs-cover-size: 120px;
+        --fs-title-size: 16px;
+        --fs-lyric-size: 14px;
+        --fs-lyric-active-size: 16px;
+      }
+      .fs-body { gap: 16px; padding: 8px 24px 8px; }
+      .fs-cover-side { gap: 8px; }
+      .fs-track-meta { display: none; }
+      .fs-controls { padding: 0 24px 12px; gap: 8px; }
+      .fs-vol { display: none; }
+      .fs-buttons { gap: 12px; }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background: var(--bg-deep);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+      position: relative;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 15% 10%, rgba(230, 194, 122, 0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 45% at 85% 25%, rgba(232, 160, 180, 0.10) 0%, transparent 60%),
+        radial-gradient(ellipse 55% 50% at 50% 100%, rgba(230, 194, 122, 0.05) 0%, transparent 60%),
+        linear-gradient(180deg, var(--bg-grad-1) 0%, var(--bg-grad-2) 45%, var(--bg-grad-3) 100%);
+      z-index: -2;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 20% 30%, rgba(255,255,255,0.03) 0.5px, transparent 1px),
+        radial-gradient(circle at 70% 60%, rgba(255,255,255,0.02) 0.5px, transparent 1px);
+      background-size: 200px 200px, 260px 260px;
+      z-index: -1;
+      opacity: 0.6;
+      pointer-events: none;
+    }
+    .ambient-3d {
+      position: fixed; inset: -12%; z-index: -1;
+      perspective: 900px; transform-style: preserve-3d;
+      pointer-events: none; overflow: hidden;
+    }
+    .ambient-3d .orb {
+      position: absolute; border-radius: 50%;
+      filter: blur(38px); opacity: 0.5; will-change: transform;
+      animation: orbDrift 18s ease-in-out infinite alternate;
+    }
+    .ambient-3d .orb-a {
+      width: 380px; height: 380px; top: 8%; left: 6%;
+      background: radial-gradient(circle at 35% 35%, rgba(230, 194, 122, 0.45), rgba(230, 194, 122, 0) 70%);
+      transform: translate3d(0, 0, -220px);
+      animation-duration: 21s;
+    }
+    .ambient-3d .orb-b {
+      width: 300px; height: 300px; top: 26%; right: 8%;
+      background: radial-gradient(circle at 40% 40%, rgba(232, 160, 180, 0.42), rgba(232, 160, 180, 0) 70%);
+      transform: translate3d(0, 0, 80px);
+      animation-duration: 17s; animation-delay: -6s;
+    }
+    .ambient-3d .orb-c {
+      width: 460px; height: 460px; bottom: 2%; left: 28%;
+      background: radial-gradient(circle at 45% 45%, rgba(140, 160, 255, 0.26), rgba(140, 160, 255, 0) 72%);
+      transform: translate3d(0, 0, -420px);
+      animation-duration: 26s; animation-delay: -12s;
+    }
+    @keyframes orbDrift {
+      0% { translate: 0 0; }
+      50% { translate: 26px -22px; }
+      100% { translate: -20px 18px; }
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(230, 194, 122, 0.25);
+      border-radius: 99px;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(230, 194, 122, 0.45); background-clip: padding-box; }
+    
+    .app {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 20px var(--app-pad-bottom);
+      position: relative;
+    }
+    
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 4px 20px;
+      flex-wrap: wrap;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: linear-gradient(180deg, rgba(11,14,23,0.72) 0%, rgba(11,14,23,0.28) 70%, transparent 100%);
+      margin: 0 -20px;
+      padding-left: 24px;
+      padding-right: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; transition: transform var(--transition); }
+    .brand:hover { transform: translateY(-1px); }
+    .brand-name {
+      font-size: 22px; font-weight: 700; letter-spacing: -0.02em;
+      background: linear-gradient(135deg, var(--gold-2) 0%, var(--pink-2) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      white-space: nowrap;
+    }
+    .brand-name small {
+      font-size: 12px; font-weight: 500; color: var(--ink-soft);
+      letter-spacing: 0.05em; -webkit-text-fill-color: var(--ink-soft);
+      display: block; margin-top: 1px;
+    }
+    .search-area { margin-bottom: 24px; }
+    .search-box {
+      display: flex; gap: 10px; background: var(--glass-bg);
+      padding: 10px 10px 10px 22px; border-radius: var(--radius);
+      border: 1px solid var(--glass-border); box-shadow: var(--shadow-glass);
+      backdrop-filter: blur(var(--blur)); -webkit-backdrop-filter: blur(var(--blur));
+      transition: all var(--transition); position: relative; z-index: 10;
+    }
+    .search-box:focus-within {
+      border-color: rgba(230, 194, 122, 0.5);
+      box-shadow: var(--shadow-glass), 0 0 0 4px rgba(230, 194, 122, 0.10), 0 0 40px rgba(230, 194, 122, 0.12);
+      background: rgba(30, 36, 58, 0.68);
+    }
+    .search-box input[type="text"] {
+      flex: 1; border: none; outline: none; font-size: 16px;
+      background: transparent; color: var(--ink); font-weight: 500;
+      padding: 8px 0; letter-spacing: -0.01em; min-width: 0;
+    }
+    .search-box input[type="text"]::placeholder { color: var(--ink-dim); font-weight: 400; }
+    .custom-select { position: relative; flex: none; }
+    .select-trigger {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      border: 1px solid var(--glass-border-soft); outline: none;
+      background: rgba(255, 255, 255, 0.04); color: var(--ink-soft);
+      border-radius: var(--radius-sm); padding: 9px 14px;
+      font-size: 13.5px; font-weight: 500; cursor: pointer;
+      transition: all var(--transition); min-width: 100px;
+    }
+    .select-trigger:hover { background-color: rgba(255, 255, 255, 0.08); color: var(--ink); }
+    .select-trigger svg { transition: transform var(--transition); flex: none; }
+    .custom-select.open .select-trigger svg { transform: rotate(180deg); }
+    .select-options {
+      position: absolute; top: calc(100% + 8px); left: 0; width: 100%;
+      background: var(--glass-bg-strong); border: 1px solid var(--glass-border);
+      border-radius: var(--radius-sm); padding: 6px;
+      box-shadow: var(--shadow-float); backdrop-filter: blur(30px);
+      -webkit-backdrop-filter: blur(30px); z-index: 100;
+      opacity: 0; visibility: hidden; transform: translateY(-10px) scale(0.98);
+      transition: all 0.25s cubic-bezier(0.2, 0, 0, 1);
+      transform-origin: top center;
+    }
+    .custom-select.open .select-options {
+      opacity: 1; visibility: visible; transform: translateY(0) scale(1);
+    }
+    .select-option {
+      padding: 10px 12px; border-radius: 8px; font-size: 13.5px;
+      color: var(--ink-soft); cursor: pointer; transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .select-option:hover { background: rgba(255, 255, 255, 0.08); color: var(--ink); }
+    .select-option.selected { color: var(--gold-2); font-weight: 600; background: rgba(230, 194, 122, 0.1); }
+    .search-box button {
+      border: none; background: var(--accent-grad); color: #fff;
+      padding: 12px 30px; border-radius: var(--radius-sm);
+      font-size: 15px; font-weight: 600; cursor: pointer;
+      transition: all var(--transition); box-shadow: 0 4px 16px rgba(230, 194, 122, 0.3);
+      letter-spacing: -0.01em; white-space: nowrap; flex: none;
+    }
+    .search-box button:hover { --lift: -1px; box-shadow: 0 8px 28px rgba(230, 194, 122, 0.45); }
+    .search-box button:active { --lift: 0px; }
+    .hint { margin: 10px 6px 0; font-size: 12px; color: var(--ink-dim); letter-spacing: 0.01em; }
+    
+    .results-panel {
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      border-radius: var(--radius); padding: 22px;
+      box-shadow: var(--shadow-glass); backdrop-filter: blur(var(--blur));
+      -webkit-backdrop-filter: blur(var(--blur)); min-height: 420px;
+      position: relative; overflow: hidden;
+    }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+    .panel-head h2 {
+      font-size: 16px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink);
+      display: flex; align-items: center; gap: 9px;
+    }
+    .panel-head h2::before {
+      content: ''; width: 3px; height: 16px; border-radius: 2px;
+      background: var(--accent-grad); box-shadow: 0 0 12px rgba(230, 194, 122, 0.5);
+    }
+    .count {
+      font-size: 12.5px; color: var(--ink-soft); font-weight: 500;
+      background: rgba(230, 194, 122, 0.10); padding: 4px 12px;
+      border-radius: 99px; border: 1px solid rgba(230, 194, 122, 0.15);
+    }
+    .results-list { display: flex; flex-direction: column; gap: 6px; }
+    
+    .empty-state { 
+      text-align: center; 
+      color: var(--ink-dim); 
+      padding: 40px 20px; 
+      font-size: 15px; 
+      line-height: 2.2; 
+    }
+    .empty-state .poem-lines { 
+      font-size: 16px; 
+      color: var(--ink-soft); 
+      white-space: pre-line; 
+      margin-bottom: 16px; 
+      letter-spacing: 0.05em;
+    }
+    .empty-state .poem-author { 
+      font-size: 13px; 
+      color: var(--gold); 
+      text-align: right; 
+      padding-right: 20px; 
+      font-style: italic;
+    }
+    
+    .result-row {
+      display: flex; align-items: center; gap: 14px; padding: 10px 12px;
+      border-radius: var(--radius-sm); transition: all var(--transition);
+      border: 1px solid transparent; position: relative;
+      animation: rowFadeIn 0.45s cubic-bezier(0.2, 0, 0, 1) backwards;
+      cursor: pointer; user-select: none;
+    }
+    @keyframes rowFadeIn {
+      from { opacity: 0; transform: perspective(700px) translateY(14px) rotateX(9deg) scale(0.985); }
+      to { opacity: 1; transform: perspective(700px) translateY(0) rotateX(0deg) scale(1); }
+    }
+    .result-row:hover {
+      background: rgba(255, 255, 255, 0.045);
+      border-color: rgba(230, 194, 122, 0.15);
+      transform: perspective(900px) translateX(4px) rotateX(1.4deg) rotateY(-1.2deg);
+      box-shadow: -8px 14px 32px rgba(0, 0, 0, 0.32);
+    }
+    .result-row:active { transform: perspective(900px) translateX(4px) scale(0.995); }
+    .result-row.playing {
+      background: rgba(230, 194, 122, 0.08);
+      border-color: rgba(230, 194, 122, 0.2);
+    }
+    .result-row.playing::before {
+      content: ''; position: absolute; left: 0; top: 50%;
+      transform: translateY(-50%); width: 3px; height: 26px;
+      border-radius: 0 3px 3px 0; background: var(--gold);
+      box-shadow: 0 0 12px rgba(230, 194, 122, 0.7);
+    }
+    .r-cover {
+      width: 52px; height: 52px; border-radius: var(--radius-sm); object-fit: cover;
+      background: linear-gradient(135deg, #2a2f45, #1e2338); flex: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      transform: perspective(500px) rotateX(var(--c-x, 0deg)) rotateY(var(--c-y, 0deg));
+      transition: transform 0.18s ease-out, box-shadow 0.3s ease;
+    }
+    .result-row:hover .r-cover {
+      transform: perspective(500px) rotateX(var(--c-x, 0deg)) rotateY(var(--c-y, 0deg)) scale(1.07);
+      box-shadow: -6px 10px 22px rgba(0, 0, 0, 0.45);
+    }
+    .r-info { flex: 1; min-width: 0; }
+    .r-title {
+      font-size: 15px; font-weight: 600; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em; color: var(--ink);
+    }
+    .r-artist {
+      font-size: 13px; color: var(--ink-soft); white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; margin-top: 2px;
+    }
+    .r-badge {
+      font-size: 11px; padding: 4px 12px; border-radius: 99px; color: #fff;
+      flex: none; font-weight: 600; letter-spacing: 0.02em;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); transition: transform var(--transition);
+    }
+    .result-row:hover .r-badge { transform: scale(1.05); }
+    .r-actions { display: flex; gap: 6px; flex: none; opacity: 0.85; transition: opacity var(--transition); }
+    .result-row:hover .r-actions { opacity: 1; }
+    .icon-btn {
+      border: none; background: transparent; color: var(--ink-soft);
+      width: 36px; height: 36px; border-radius: 10px; cursor: pointer;
+      font-size: 14px; transition: all var(--transition);
+      display: grid; place-items: center; font-weight: 600;
+    }
+    .icon-btn:hover { color: var(--gold-2); filter: var(--icon-glow); --lift: -1px; }
+    .icon-btn.play-act { color: var(--gold); }
+    
+    .player-dock {
+      position: fixed; left: 50%; bottom: var(--dock-bottom); transform: translateX(-50%);
+      width: calc(100% - 32px); max-width: 860px; z-index: 100;
+      background: var(--glass-bg-strong); border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg); box-shadow: var(--shadow-float);
+      backdrop-filter: blur(30px) saturate(160%); -webkit-backdrop-filter: blur(30px) saturate(160%);
+      padding: 12px 16px; transition: all var(--transition);
+      animation: dockRise 0.7s cubic-bezier(0.2, 0, 0, 1) both;
+      min-height: var(--dock-height);
+    }
+    @keyframes dockRise {
+      from { opacity: 0; transform: translateX(-50%) translateY(40px); }
+      to { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+    .dock-main { display: flex; align-items: center; gap: 14px; }
+    .dock-cover-wrap {
+      position: relative; width: 50px; height: 50px; border-radius: 12px;
+      overflow: hidden; flex: none; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+      transition: transform var(--transition);
+    }
+    .dock-cover-wrap:hover { transform: perspective(420px) rotateY(-10deg) scale(1.06); }
+    .dock-cover-wrap.flip { animation: dockFlip 0.6s cubic-bezier(0.2, 0, 0, 1); }
+    @keyframes dockFlip {
+      from { transform: perspective(420px) rotateY(-82deg) scale(0.88); opacity: 0.35; }
+      to { transform: perspective(420px) rotateY(0deg) scale(1); opacity: 1; }
+    }
+    .dock-cover { width: 100%; height: 100%; object-fit: cover; display: none; }
+    .dock-cover.show { display: block; }
+    .dock-cover-fallback {
+      width: 100%; height: 100%; display: grid; place-items: center;
+      background: linear-gradient(135deg, #2a2f45, #1e2338); color: var(--ink-dim); font-size: 22px;
+    }
+    .dock-cover-fallback.hide { display: none; }
+    .dock-cover-wrap.playing::after {
+      content: ''; position: absolute; inset: 0; border-radius: inherit;
+      box-shadow: inset 0 0 0 1.5px rgba(230, 194, 122, 0.6), 0 0 16px rgba(230, 194, 122, 0.35);
+      pointer-events: none; animation: coverPulse 2s ease-in-out infinite;
+    }
+    @keyframes coverPulse {
+      0%, 100% { box-shadow: inset 0 0 0 1.5px rgba(230, 194, 122, 0.5), 0 0 12px rgba(230, 194, 122, 0.25); }
+      50% { box-shadow: inset 0 0 0 1.5px rgba(230, 194, 122, 0.8), 0 0 24px rgba(230, 194, 122, 0.5); }
+    }
+    .dock-info { flex: 1; min-width: 0; }
+    .dock-title {
+      font-size: 15px; font-weight: 600; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em; color: var(--ink);
+    }
+    .dock-artist {
+      font-size: 12px; color: var(--ink-soft); white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; margin-top: 1px;
+      transition: all 0.5s ease;
+    }
+    .dock-artist.lyric-active { color: var(--gold-2); font-weight: 500; }
+    
+    /* 非全屏底栏：去除列表按钮，只用上下首、播放、展开 */
+    .dock-controls { display: flex; align-items: center; gap: 6px; flex: none; }
+    
+    .dock-btn {
+      border: none; cursor: pointer; border-radius: 50%;
+      width: 38px; height: 38px; background: transparent;
+      color: var(--ink-soft); font-size: 16px; transition: all var(--transition);
+      display: grid; place-items: center; flex: none; padding: 0;
+    }
+    .dock-btn:hover { color: var(--gold-2); filter: var(--icon-glow); --press: 1.1; }
+    .dock-btn svg { display: block; }
+    
+    .dock-btn.play-btn {
+      width: 46px; height: 46px; color: var(--gold);
+    }
+    .dock-btn.play-btn:hover { --press: 1.15; }
+    
+    .dock-btn.expand-btn { color: var(--gold-2); margin-left: 2px; }
+    
+    /* 全屏界面：平滑进出场 */
+    .fullscreen-player {
+      position: fixed; inset: 0; z-index: 200;
+      background: var(--bg-deep);
+      display: flex; flex-direction: column;
+      transform: perspective(1600px) translate3d(0, 48px, -140px) rotateX(9deg) scale(0.96);
+      transform-origin: 50% 100%;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.55s cubic-bezier(0.2, 0, 0, 1), opacity 0.35s ease;
+      height: 100vh; height: 100dvh;
+    }
+    .fullscreen-player.open {
+      transform: perspective(1600px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .fullscreen-player.closing {
+      transform: perspective(1600px) translate3d(0, 70px, -100px) rotateX(-7deg) scale(0.96);
+      opacity: 0;
+      transition: transform 0.45s cubic-bezier(0.4, 0, 1, 1), opacity 0.3s ease;
+    }
+    /* 封面飞行模式：整页只做淡入淡出，3D 交给封面替身完成 */
+    .fullscreen-player.flying {
+      transition: opacity 0.35s ease;
+    }
+    .fullscreen-player.flying.open,
+    .fullscreen-player.flying.closing {
+      transform: perspective(1600px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+    }
+    
+    .fullscreen-player::before {
+      content: ''; position: absolute; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 70% 60% at 30% 20%, var(--fs-theme-1) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 50% at 75% 75%, var(--fs-theme-2) 0%, transparent 70%),
+        linear-gradient(180deg, #0d1020 0%, #12162a 50%, #0b0e17 100%);
+      transition: background 1s ease;
+    }
+    .fs-topbar {
+      position: relative; z-index: 2;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 28px; flex: none;
+    }
+    .fs-topbar .fs-label {
+      font-size: 13px; color: var(--ink-soft); font-weight: 500;
+      letter-spacing: 0.08em; text-transform: uppercase;
+    }
+    .fs-topbar .fs-spacer { width: 44px; }
+    
+    .fs-playlist-panel {
+      position: absolute; top: 72px; right: 24px; z-index: 5;
+      width: 280px; max-height: 50vh;
+      background: var(--glass-bg-strong); border: 1px solid var(--glass-border);
+      border-radius: var(--radius); box-shadow: var(--shadow-float);
+      backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px);
+      overflow-y: auto; padding: 12px;
+      transform: translateY(-8px) scale(0.96); opacity: 0; pointer-events: none;
+      transition: all 0.25s cubic-bezier(0.2, 0, 0, 1);
+    }
+    .fs-playlist-panel.open { transform: translateY(0) scale(1); opacity: 1; pointer-events: auto; }
+    .fs-playlist-panel .pl-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 13px; font-weight: 600; color: var(--ink-soft);
+      margin-bottom: 8px; padding: 0 4px;
+    }
+    .fs-playlist-panel .pl-head span:last-child { cursor: pointer; opacity: 0.5; transition: opacity 0.2s; }
+    .fs-playlist-panel .pl-head span:last-child:hover { opacity: 1; color: var(--gold-2); }
+    .fs-playlist-panel .pl-row {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px; border-radius: 8px; cursor: pointer;
+      transition: background var(--transition);
+    }
+    .fs-playlist-panel .pl-row:hover { background: rgba(255, 255, 255, 0.06); }
+    .fs-playlist-panel .pl-row.current { background: rgba(230, 194, 122, 0.12); }
+    .fs-playlist-panel .pl-idx { font-size: 11px; color: var(--ink-dim); width: 18px; text-align: center; flex: none; }
+    .fs-playlist-panel .pl-info { flex: 1; min-width: 0; }
+    .fs-playlist-panel .pl-title {
+      font-size: 13px; font-weight: 500; color: var(--ink);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .fs-playlist-panel .pl-artist {
+      font-size: 11px; color: var(--ink-soft);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .fs-playlist-panel .pl-row.current .pl-title { color: var(--gold-2); font-weight: 600; }
+    
+    .fs-body {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      gap: 60px; padding: 20px 48px 40px; position: relative; z-index: 2;
+      min-height: 0; overflow: hidden;
+    }
+    @media (max-width: 800px) {
+      .fs-body { flex-direction: column; gap: 24px; padding: 12px 20px 20px; }
+    }
+    .fs-cover-side {
+      flex: none; display: flex; flex-direction: column; align-items: center;
+      gap: 22px; max-width: 340px; width: 100%;
+    }
+    /* ===== 3D 专辑舞台：视差倾斜 + 旋转黑胶 + 地面辉光 ===== */
+    .fs-cover-stage {
+      position: relative; flex: none;
+      width: var(--fs-cover-size); height: var(--fs-cover-size);
+      perspective: 1000px; perspective-origin: 50% 42%;
+    }
+    .fs-cover-stage::before {
+      content: ''; position: absolute; left: 50%; bottom: -24%;
+      width: 82%; height: 30%;
+      transform: translateX(-50%) rotateX(76deg);
+      background: radial-gradient(ellipse at center, rgba(230, 194, 122, 0.55) 0%, rgba(232, 160, 180, 0.26) 45%, transparent 72%);
+      filter: blur(14px); border-radius: 50%;
+      animation: stageGlow 6s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes stageGlow {
+      0%, 100% { opacity: 0.55; transform: translateX(-50%) rotateX(76deg) scale(1); }
+      50% { opacity: 1; transform: translateX(-50%) rotateX(76deg) scale(1.12); }
+    }
+    .cover-float {
+      position: relative; width: 100%; height: 100%;
+      transform-style: preserve-3d;
+      animation: fsCoverFloat 7s ease-in-out infinite;
+    }
+    @keyframes fsCoverFloat {
+      0%, 100% { transform: translate3d(0, 0, 0) rotateZ(0deg) rotateY(-3deg); }
+      50% { transform: translate3d(0, -10px, 0) rotateZ(0.7deg) rotateY(3deg); }
+    }
+    .cover-tilt {
+      position: relative; width: 100%; height: 100%;
+      transform-style: preserve-3d;
+      transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+      transition: transform 0.3s cubic-bezier(0.2, 0, 0, 1);
+      will-change: transform;
+    }
+    .fs-cover-stage:hover .cover-tilt {
+      transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(1.025);
+    }
+    .vinyl-disc {
+      position: absolute; top: 3%; left: 34%;
+      width: 94%; height: 94%; border-radius: 50%;
+      transform: translate3d(0, 0, -70px);
+      background:
+        radial-gradient(circle at 50% 50%, #05060c 0 2.6%, transparent 3%),
+        radial-gradient(circle at 50% 50%, #f2e2bd 0 5%, #e6c27a 6%, #b98f4d 10%, #12162a 10.6%, #12162a 13%, transparent 13.4%),
+        repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.11) 0 1px, rgba(0, 0, 0, 0) 1px 3.5px),
+        radial-gradient(circle at 50% 50%, #232840 0%, #0e1120 58%, #05060c 100%);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.6), inset 0 0 40px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.06);
+      animation: vinylSpin 9s linear infinite;
+      animation-play-state: paused;
+      pointer-events: none;
+    }
+    .fullscreen-player.is-playing .vinyl-disc { animation-play-state: running; }
+    @keyframes vinylSpin {
+      from { transform: translate3d(0, 0, -70px) rotate(0deg); }
+      to { transform: translate3d(0, 0, -70px) rotate(360deg); }
+    }
+    .cover-shine {
+      position: absolute; inset: 0; z-index: 2; border-radius: 24px;
+      background: linear-gradient(115deg, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, 0.18) 48%, rgba(255, 255, 255, 0) 61%);
+      background-size: 240% 240%;
+      mix-blend-mode: screen; opacity: 0.65; pointer-events: none;
+      animation: shineSweep 7s ease-in-out infinite;
+    }
+    @keyframes shineSweep {
+      0%, 100% { background-position: 8% 0%; }
+      50% { background-position: 92% 100%; }
+    }
+    .fs-cover {
+      position: relative; z-index: 1;
+      width: 100%; height: 100%;
+      border-radius: 24px; object-fit: cover;
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.06);
+      flex: none;
+    }
+    .fs-cover-fallback {
+      position: relative; z-index: 1;
+      width: 100%; height: 100%;
+      border-radius: 24px; display: grid; place-items: center;
+      background: linear-gradient(135deg, #2a2f45, #1e2338);
+      color: var(--ink-dim); font-size: calc(var(--fs-cover-size) * 0.32);
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.5);
+      flex: none;
+    }
+    .fs-cover-fallback.hide { display: none; }
+    .fs-cover { display: none; }
+    .fs-cover.show { display: block; }
+    /* 飞行中的封面替身：从底栏缩略图展开/收拢 */
+    .cover-fly {
+      position: fixed; z-index: 250; overflow: hidden;
+      border-radius: 24px; pointer-events: none;
+      background: #12162a;
+      box-shadow: 0 34px 80px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.07);
+      transform-style: preserve-3d; backface-visibility: hidden;
+      will-change: transform;
+    }
+    .cover-fly img {
+      display: block; width: 100%; height: 100%; object-fit: cover;
+    }
+    .cover-tilt.flight-hidden { visibility: hidden; }
+    .fullscreen-player.cover-settling .cover-float { animation: none; }
+    .fullscreen-player.cover-settling .cover-tilt { transform: none; transition: none; }
+    .fs-track-meta { text-align: center; }
+    .fs-track-title {
+      font-size: var(--fs-title-size); font-weight: 700; letter-spacing: -0.02em;
+      color: var(--ink); margin-bottom: 6px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 340px;
+    }
+    .fs-track-artist { font-size: calc(var(--fs-title-size) * 0.6); color: var(--ink-soft); font-weight: 400; }
+    
+    .fs-lyrics-side {
+      flex: 1; min-width: 0; max-width: 520px; height: 100%;
+      display: flex; flex-direction: column; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    .fs-lyrics-scroll {
+      max-height: 100%; overflow-x: hidden; overflow-y: auto;
+      padding: 44px 28px;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      perspective: 1000px; perspective-origin: 0% 45%;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    .fs-lyrics-scroll::-webkit-scrollbar { display: none; }
+    .fs-lyric-line {
+      position: relative;
+      width: 100%; max-width: 100%;
+      padding: 10px 14px; margin: 6px 0;
+      font-size: var(--fs-lyric-size); line-height: 1.6;
+      color: var(--ink-dim); font-weight: 400;
+      overflow-wrap: anywhere; word-break: break-word;
+      transform-origin: left center;
+      transition:
+        transform 0.55s cubic-bezier(0.22, 0.9, 0.24, 1),
+        opacity 0.45s ease,
+        color 0.4s ease,
+        font-size 0.4s ease,
+        text-shadow 0.4s ease;
+      cursor: pointer;
+      will-change: transform, opacity;
+      background: transparent;
+      border: none;
+    }
+    .fs-lyric-line:hover { color: var(--ink-soft); }
+    .fs-lyric-line.past {
+      opacity: 0.28;
+      transform: translate3d(0, 8px, -30px) rotateX(6deg) scale(0.96);
+    }
+    .fs-lyric-line.future {
+      opacity: 0.5;
+      transform: translate3d(0, 2px, -16px) rotateX(-4deg) scale(0.985);
+    }
+    .fs-lyric-line.active {
+      color: var(--gold-2); font-weight: 700; font-size: var(--fs-lyric-active-size);
+      transform: translate3d(0, -10px, 20px) rotateX(-1.2deg) scale(1.02);
+      text-shadow: 0 0 22px rgba(230, 194, 122, 0.55), 0 0 46px rgba(232, 160, 180, 0.22);
+      animation: lyricLift 0.6s cubic-bezier(0.22, 1.1, 0.3, 1);
+    }
+    .fs-lyric-line.active::before {
+      content: ''; position: absolute; inset: -2px 2px; border-radius: 14px;
+      background: radial-gradient(ellipse at 50% 50%, rgba(230, 194, 122, 0.12) 0%, rgba(232, 160, 180, 0.05) 46%, transparent 74%);
+      pointer-events: none;
+    }
+    @keyframes lyricLift {
+      0% { transform: translate3d(0, 4px, -6px) rotateX(3deg) scale(0.978); opacity: 0.7; }
+      55% { transform: translate3d(0, -11px, 24px) rotateX(-1.5deg) scale(1.028); opacity: 1; }
+      100% { transform: translate3d(0, -10px, 20px) rotateX(-1.2deg) scale(1.02); opacity: 1; }
+    }
+    
+    .fs-controls {
+      position: relative; z-index: 2; flex: none;
+      padding: 0 48px 32px; display: flex; flex-direction: column; gap: 14px;
+      max-width: 640px; margin: 0 auto; width: 100%;
+    }
+    @media (max-width: 800px) { .fs-controls { padding: 0 24px 24px; } }
+    .fs-progress { display: flex; align-items: center; gap: 14px; }
+    .fs-progress span {
+      font-size: 12px; color: var(--ink-soft); width: 40px; text-align: center;
+      flex: none; font-variant-numeric: tabular-nums; font-weight: 500;
+    }
+    .fs-progress input[type="range"] {
+      flex: 1; accent-color: var(--gold); cursor: pointer; height: 4px;
+      -webkit-appearance: none; background: rgba(255, 255, 255, 0.12);
+      border-radius: 99px; outline: none;
+    }
+    .fs-progress input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%;
+      background: var(--gold); box-shadow: 0 2px 10px rgba(230, 194, 122, 0.6);
+      cursor: pointer; transition: transform 0.15s ease;
+    }
+    .fs-progress input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+    
+    /* 全屏底部按钮组：居中排列 */
+    .fs-buttons { display: flex; align-items: center; justify-content: center; gap: 18px; position: relative; }
+    .fs-btn {
+      border: none; cursor: pointer; border-radius: 50%;
+      width: 48px; height: 48px; background: transparent;
+      color: var(--ink-soft); font-size: 18px; transition: all var(--transition);
+      display: grid; place-items: center; padding: 0;
+    }
+    .fs-btn:hover { color: var(--gold-2); filter: var(--icon-glow); --press: 1.15; }
+    .fs-btn svg { display: block; }
+    .fs-btn.fs-play {
+      width: 64px; height: 64px; color: var(--gold);
+      font-size: 24px;
+    }
+    .fs-btn.fs-play:hover { --press: 1.2; }
+    
+    /* ===== 按钮：内部鼠标炫光 + Win10 式 3D 按压 ===== */
+    .search-box button, .select-trigger, .icon-btn, .dock-btn, .fs-btn, .lyric-return {
+      position: relative; overflow: hidden;
+      --press: 1; --lift: 0px; --rx: 0deg; --ry: 0deg;
+      transform: perspective(560px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--lift)) scale(var(--press));
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition:
+        transform 0.42s cubic-bezier(0.16, 1.08, 0.3, 1),
+        color var(--transition),
+        background-color var(--transition),
+        box-shadow var(--transition),
+        filter var(--transition);
+    }
+    .search-box button::before, .select-trigger::before, .icon-btn::before,
+    .dock-btn::before, .fs-btn::before, .lyric-return::before {
+      content: ''; position: absolute; inset: -1px; z-index: -1;
+      border-radius: inherit; pointer-events: none;
+      background:
+        radial-gradient(circle 24px at var(--mx, 50%) var(--my, 50%),
+          rgba(255, 246, 228, 0.45) 0%, rgba(255, 236, 205, 0.14) 46%, transparent 72%),
+        radial-gradient(circle 54px at var(--mx, 50%) var(--my, 50%),
+          rgba(255, 214, 165, 0.16) 0%, transparent 70%);
+      opacity: 0; transition: opacity 0.28s ease;
+    }
+    .search-box button:hover::before, .select-trigger:hover::before,
+    .icon-btn:hover::before, .dock-btn:hover::before, .fs-btn:hover::before,
+    .lyric-return:hover::before, .btn-pressing::before { opacity: 1; }
+    .search-box button.btn-pressing, .select-trigger.btn-pressing, .icon-btn.btn-pressing,
+    .dock-btn.btn-pressing, .fs-btn.btn-pressing, .lyric-return.btn-pressing { transition-duration: 0.09s; }
+    
+    /* 浏览歌词时浮出的“回到当前歌词” */
+    .lyric-return {
+      position: absolute; left: 0; right: 0; bottom: 12px; margin: 0 auto;
+      width: max-content; z-index: 6;
+      padding: 9px 18px; border-radius: 99px;
+      border: 1px solid rgba(230, 194, 122, 0.30);
+      background: rgba(22, 27, 46, 0.78);
+      color: var(--gold-2);
+      font-family: inherit; font-size: 12.5px; font-weight: 600; letter-spacing: 0.03em;
+      cursor: pointer;
+      -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transition:
+        opacity 0.26s ease,
+        visibility 0.26s,
+        transform 0.42s cubic-bezier(0.16, 1.08, 0.3, 1),
+        color var(--transition),
+        background-color var(--transition),
+        box-shadow var(--transition),
+        filter var(--transition);
+    }
+    .lyric-return.show { opacity: 1; visibility: visible; pointer-events: auto; }
+    .lyric-return:hover { --press: 1.04; background-color: rgba(230, 194, 122, 0.16); }
+    
+    /* 全屏里的列表和收起（下箭头）按钮 */
+    .fs-list-btn { color: var(--ink-soft); }
+    .fs-collapse-btn { color: var(--gold-2); }
+    
+    .fs-vol { display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .fs-vol span { font-size: 16px; opacity: 0.6; }
+    .fs-vol input[type="range"] {
+      width: 120px; accent-color: var(--gold); height: 4px;
+      -webkit-appearance: none; background: rgba(255, 255, 255, 0.12);
+      border-radius: 99px; outline: none; cursor: pointer;
+    }
+    .fs-vol input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%;
+      background: var(--gold); box-shadow: 0 2px 8px rgba(230, 194, 122, 0.5);
+      cursor: pointer; transition: transform 0.15s ease;
+    }
+    .fs-vol input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.25); }
+    
+    .searching {
+      display: flex; align-items: center; justify-content: center;
+      padding: 100px 20px 120px; position: relative;
+    }
+    .glow-text {
+      font-size: 18px; font-weight: 600; color: var(--gold-2);
+      text-align: center; letter-spacing: 0.02em;
+      animation: glowPulse 2s ease-in-out infinite;
+      line-height: 1.8;
+      word-break: break-word;
+    }
+    .glow-text .kw { color: var(--gold); font-weight: 700; }
+    @keyframes glowPulse {
+      0%, 100% { text-shadow: 0 0 8px rgba(230, 194, 122, 0.4), 0 0 16px rgba(230, 194, 122, 0.2); opacity: 0.85; }
+      50% { text-shadow: 0 0 16px rgba(230, 194, 122, 0.8), 0 0 32px rgba(230, 194, 122, 0.5), 0 0 48px rgba(230, 194, 122, 0.25); opacity: 1; }
+    }
+    .toast {
+      position: fixed; left: 50%; bottom: calc(var(--dock-height) + var(--dock-bottom) + 24px);
+      transform: translateX(-50%) translateY(16px) scale(0.96);
+      background: rgba(30, 36, 58, 0.92); backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px); border: 1px solid var(--glass-border);
+      color: #fff; padding: 12px 24px; border-radius: 14px;
+      font-size: 14px; font-weight: 500; opacity: 0; pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.2, 0, 0, 1);
+      z-index: 999; max-width: 80vw; text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4); letter-spacing: -0.01em;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+    .spin {
+      display: inline-block; width: 16px; height: 16px;
+      border: 2px solid rgba(230, 194, 122, 0.2); border-top-color: var(--gold);
+      border-radius: 50%; animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    
+    @media (max-width: 960px) {
+      .app { padding: 0 16px var(--app-pad-bottom); }
+      .topbar { padding-left: 20px; padding-right: 20px; margin: 0 -16px; }
+    }
+    @media (max-width: 640px) {
+      .app { padding: 0 12px var(--app-pad-bottom); }
+      .topbar { padding: 16px 12px 14px; margin: 0 -12px; padding-left: 16px; padding-right: 16px; }
+      .brand-name { font-size: 19px; }
+      .search-box { flex-wrap: wrap; padding: 12px; }
+      .search-box input[type="text"] { min-width: 100%; padding: 6px 4px; }
+      .custom-select { flex: 1; }
+      .search-box button { flex: 1; padding: 12px 20px; }
+      .results-panel { padding: 16px; min-height: 320px; }
+      .player-dock { padding: 10px 12px; border-radius: 22px; }
+      .dock-cover-wrap { width: 44px; height: 44px; }
+      .dock-title { font-size: 14px; }
+      .dock-artist { font-size: 11px; }
+      .dock-btn { width: 34px; height: 34px; }
+      .dock-btn.play-btn { width: 42px; height: 42px; }
+      .result-row { padding: 8px 6px; gap: 10px; }
+      .r-cover { width: 44px; height: 44px; }
+      .r-badge { font-size: 10px; padding: 3px 9px; }
+      .icon-btn { width: 32px; height: 32px; font-size: 12px; }
+      .glow-text { font-size: 16px; }
+      .fs-playlist-panel { right: 12px; width: calc(100vw - 40px); max-width: 320px; }
+    }
+    @media (max-width: 400px) {
+      .dock-info { display: none; }
+      .dock-main { justify-content: space-between; }
+      .dock-controls { flex: 1; justify-content: flex-end; }
+      .brand-name small { display: none; }
+    }
+    @media (max-width: 800px) {
+      .fs-cover-side { gap: 14px; max-width: none; }
+      .fs-track-title { max-width: 90vw; }
+    }
+    @media (max-height: 600px) and (orientation: landscape) {
+      .fs-body { flex-direction: row; gap: 32px; padding: 8px 32px; align-items: center; }
+      .fs-cover-side { max-width: 180px; gap: 6px; }
+      .fs-track-meta { display: none; }
+      .fs-lyrics-side { max-width: none; height: 100%; }
+      .fs-lyrics-scroll { padding: 20px 24px; }
+      .fs-controls { padding: 0 32px 10px; flex-direction: row; align-items: center; gap: 16px; max-width: none; }
+      .fs-progress { flex: 1; }
+      .fs-buttons { gap: 10px; }
+      .fs-btn { width: 34px; height: 34px; }
+      .fs-btn.fs-play { width: 44px; height: 44px; }
+      .fs-vol { display: none; }
+      .fs-topbar { padding: 8px 24px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-3d" aria-hidden="true">
+    <span class="orb orb-a"></span>
+    <span class="orb orb-b"></span>
+    <span class="orb orb-c"></span>
+  </div>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-name">Shimmer Tune <small>By XCLC and LuminaLab</small></span>
+      </div>
+    </header>
+    <section class="search-area">
+      <div class="search-box">
+        <input id="searchInput" type="text" placeholder="搜索歌曲、歌手、专辑…" autocomplete="off" />
+        
+        <div class="custom-select" id="platformSelect">
+          <div class="select-trigger">
+            <span id="selectLabel">全部平台</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </div>
+          <div class="select-options">
+            <div class="select-option selected" data-value="all">全部平台</div>
+            <div class="select-option" data-value="netease">网易云音乐</div>
+            <div class="select-option" data-value="kugou">酷狗音乐</div>
+            <div class="select-option" data-value="tencent">QQ音乐</div>
+          </div>
+        </div>
+
+        <button id="searchBtn">搜索</button>
+      </div>
+    </section>
+    <section class="results-panel">
+      <div class="panel-head">
+        <h2>搜索结果</h2>
+        <span id="resultCount" class="count"></span>
+      </div>
+      <div id="results" class="results-list">
+        <div class="empty-state" id="resultsEmpty">正在为您拾取诗意…</div>
+      </div>
+    </section>
+  </div>
+  
+  <div class="player-dock" id="playerDock">
+    <div class="dock-main">
+      <div class="dock-cover-wrap" id="dockCoverWrap">
+        <img id="dockCover" class="dock-cover" src="" alt="封面" />
+        <div class="dock-cover-fallback" id="dockCoverFallback">♪</div>
+      </div>
+      <div class="dock-info">
+        <div class="dock-title" id="dockTitle">未在播放</div>
+        <div class="dock-artist" id="dockArtist">—</div>
+      </div>
+      <div class="dock-controls">
+        <button class="dock-btn" id="prevBtn" title="上一首">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="6" y="5" width="2.6" height="14" rx="1.2"/>
+            <path d="M18 5.5v13a1 1 0 0 1-1.55.83l-8.1-6.5a1 1 0 0 1 0-1.66l8.1-6.5A1 1 0 0 1 18 5.5z"/>
+          </svg>
+        </button>
+        <button class="dock-btn play-btn" id="playBtn" title="播放/暂停">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M8 5.14v13.72a1 1 0 0 0 1.54.84l10.3-6.86a1 1 0 0 0 0-1.68L9.54 4.3A1 1 0 0 0 8 5.14z"/>
+          </svg>
+        </button>
+        <button class="dock-btn" id="nextBtn" title="下一首">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="15.4" y="5" width="2.6" height="14" rx="1.2"/>
+            <path d="M6 5.5v13a1 1 0 0 0 1.55.83l8.1-6.5a1 1 0 0 0 0-1.66l-8.1-6.5A1 1 0 0 0 6 5.5z"/>
+          </svg>
+        </button>
+        <button class="dock-btn expand-btn" id="expandBtn" title="展开全屏">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2.6"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 15 12 9 18 15"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="fullscreen-player" id="fullscreenPlayer">
+    <div class="fs-topbar">
+      <span class="fs-spacer"></span>
+      <span class="fs-label">Now Playing</span>
+      <span class="fs-spacer"></span>
+    </div>
+    
+    <div class="fs-playlist-panel" id="fsPlaylistPanel">
+      <div class="pl-head"><span>播放列表</span><span id="fsPlaylistClose">✕</span></div>
+      <div id="fsPlaylistBody"></div>
+    </div>
+    
+    <div class="fs-body">
+      <div class="fs-cover-side">
+        <div class="fs-cover-stage" id="fsCoverStage">
+          <div class="cover-float">
+            <div class="cover-tilt" id="coverTilt">
+              <div class="vinyl-disc"></div>
+              <img id="fsCover" class="fs-cover" src="" alt="封面" />
+              <div class="fs-cover-fallback" id="fsCoverFallback">♪</div>
+              <div class="cover-shine"></div>
+            </div>
+          </div>
+        </div>
+        <div class="fs-track-meta">
+          <div class="fs-track-title" id="fsTitle">未在播放</div>
+          <div class="fs-track-artist" id="fsArtist">—</div>
+        </div>
+      </div>
+      <div class="fs-lyrics-side">
+        <div class="fs-lyrics-scroll" id="fsLyrics">
+          <div class="fs-lyric-line" style="color:var(--ink-dim);text-align:center;">暂无歌词</div>
+        </div>
+        <button type="button" class="lyric-return" id="lyricsReturn">回到当前歌词</button>
+      </div>
+    </div>
+    <div class="fs-controls">
+      <div class="fs-progress">
+        <span id="fsCurTime">0:00</span>
+        <input id="fsSeek" type="range" min="0" max="100" value="0" step="0.1" />
+        <span id="fsDurTime">0:00</span>
+      </div>
+      
+      <!-- 全屏底部操作栏：切歌、播放、列表、收起全屏 -->
+      <div class="fs-buttons">
+        <button class="fs-btn" id="fsPrevBtn" title="上一首">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="6" y="5" width="2.6" height="14" rx="1.2"/>
+            <path d="M18 5.5v13a1 1 0 0 1-1.55.83l-8.1-6.5a1 1 0 0 1 0-1.66l8.1-6.5A1 1 0 0 1 18 5.5z"/>
+          </svg>
+        </button>
+        <button class="fs-btn fs-play" id="fsPlayBtn" title="播放/暂停">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M8 5.14v13.72a1 1 0 0 0 1.54.84l10.3-6.86a1 1 0 0 0 0-1.68L9.54 4.3A1 1 0 0 0 8 5.14z"/>
+          </svg>
+        </button>
+        <button class="fs-btn" id="fsNextBtn" title="下一首">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="15.4" y="5" width="2.6" height="14" rx="1.2"/>
+            <path d="M6 5.5v13a1 1 0 0 0 1.55.83l8.1-6.5a1 1 0 0 0 0-1.66l-8.1-6.5A1 1 0 0 0 6 5.5z"/>
+          </svg>
+        </button>
+        <button class="fs-btn fs-list-btn" id="fsListBtn" title="播放列表">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+            <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+          </svg>
+        </button>
+        <button class="fs-btn fs-collapse-btn" id="fsCollapseBtn" title="收起全屏">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2.6"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+      </div>
+      
+      <div class="fs-vol">
+        <span>🔊</span>
+        <input id="fsVolume" type="range" min="0" max="1" value="1" step="0.05" />
+      </div>
+    </div>
+  </div>
+  
+  <audio id="audio"></audio>
+  <div id="toast" class="toast"></div>
+  
+  <script>
+    const PROVIDERS = {
+      netease: [
+        { name: 'met.liiiu.cn', base: 'https://met.liiiu.cn/meting/api' },
+        { name: 'kfjie',        base: 'https://api.kfjie.me/music' },
+      ],
+      kugou: [
+        { name: 'kfjie',   base: 'https://api.kfjie.me/music' },
+        { name: 'injahow', base: 'https://api.injahow.com/meting/api' },
+      ],
+      tencent: [
+        { name: 'injahow', base: 'https://api.injahow.com/meting/api' },
+        { name: 'imeto',   base: 'https://api.i-meto.com/meting/api' },
+      ],
+    };
+    const PLATFORM_LABEL = { netease: '网易云', kugou: '酷狗', tencent: 'QQ音乐' };
+    const BADGE_COLOR = { netease: '#e8554e', kugou: '#1ec1ff', tencent: '#ffb300' };
+    const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36';
+    const ICON_PLAY = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.54.84l10.3-6.86a1 1 0 0 0 0-1.68L9.54 4.3A1 1 0 0 0 8 5.14z"/></svg>';
+    const ICON_PAUSE = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="3.8" height="14" rx="1.4"/><rect x="13.7" y="5" width="3.8" height="14" rx="1.4"/></svg>';
+    const FS_ICON_PLAY = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.54.84l10.3-6.86a1 1 0 0 0 0-1.68L9.54 4.3A1 1 0 0 0 8 5.14z"/></svg>';
+    const FS_ICON_PAUSE = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="3.8" height="14" rx="1.4"/><rect x="13.7" y="5" width="3.8" height="14" rx="1.4"/></svg>';
+    
+    async function fetchJSON(url, timeout = 12000) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), timeout);
+      try {
+        const res = await fetch(url, { signal: ctrl.signal, headers: { 'User-Agent': UA, 'Accept': '*/*' } });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return JSON.parse(await res.text());
+      } finally { clearTimeout(t); }
+    }
+    async function fetchText(url, timeout = 12000) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), timeout);
+      try {
+        const res = await fetch(url, { signal: ctrl.signal, headers: { 'User-Agent': UA, 'Accept': '*/*' } });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return await res.text();
+      } finally { clearTimeout(t); }
+    }
+    async function searchPlatform(platform, keyword) {
+      const list = PROVIDERS[platform] || [];
+      if (!list.length) return { items: [], provider: null };
+      const attempts = list.map(p => (async () => {
+        try {
+          const url = `${p.base}?server=${platform}&type=search&id=${encodeURIComponent(keyword)}`;
+          const data = await fetchJSON(url);
+          if (!Array.isArray(data)) return null;
+          const items = data.map(raw => normalizeSearchItem(raw, platform, p)).filter(Boolean);
+          return items.length ? { items, provider: p.name } : null;
+        } catch (e) { return null; }
+      })());
+      const settled = await Promise.all(attempts);
+      const ok = settled.find(r => r && r.items && r.items.length);
+      if (ok) return ok;
+      throw new Error('all providers failed');
+    }
+    function normalizeSearchItem(raw, platform, provider) {
+      if (!raw) return null;
+      if (raw.title !== undefined && raw.url !== undefined) {
+        return {
+          platform, provider,
+          title: raw.title || '未知',
+          artist: raw.author || '',
+          cover: raw.pic || '',
+          audioUrl: raw.url || '',
+          lyricUrl: raw.lrc || '',
+          raw,
+        };
+      }
+      const id = raw.url_id || raw.id || raw.song_id;
+      if (id) {
+        return {
+          platform, provider,
+          title: raw.name || raw.title || '未知',
+          artist: Array.isArray(raw.artist) ? raw.artist.join('/') : (raw.artist || raw.author || ''),
+          cover: '', audioUrl: '', lyricUrl: '',
+          needResolve: true, rawId: String(id), raw,
+        };
+      }
+      return null;
+    }
+    async function resolveMedia(item) {
+      if (!item.needResolve) {
+        return { audioUrl: item.audioUrl, lyricUrl: item.lyricUrl, cover: item.cover };
+      }
+      const base = item.provider.base;
+      const song = await fetchJSON(`${base}?server=${item.platform}&type=song&id=${encodeURIComponent(item.rawId)}`);
+      const obj = Array.isArray(song) ? (song[0] || {}) : (song || {});
+      let audioUrl = obj.url || '';
+      let lyricUrl = obj.lrc || '';
+      let cover = obj.pic || '';
+      if (!audioUrl && obj.pic_id) cover = `${base}?server=${item.platform}&type=pic&id=${encodeURIComponent(obj.pic_id)}`;
+      return { audioUrl, lyricUrl, cover };
+    }
+    async function getLyricText(url) {
+      if (!url) return '';
+      const txt = await fetchText(url);
+      if (/^https?:\/\//.test(txt.trim()) && txt.trim().length < 200) return await fetchText(txt.trim());
+      return txt;
+    }
+    function parseLRC(text) {
+      if (!text) return [];
+      const out = [];
+      for (const line of text.split(/\r?\n/)) {
+        const m = line.match(/\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?\]/);
+        if (!m) continue;
+        const t = (+m[1]) * 60 + (+m[2]) + (m[3] ? +('0.' + m[3]) : 0);
+        const txt = line.replace(/\[\d{1,2}:\d{2}(?:[.:]\d{1,3})?\]/g, '').trim();
+        if (txt) out.push({ t, txt });
+      }
+      return out;
+    }
+    const $ = id => document.getElementById(id);
+    const audio = $('audio');
+    let results = [];
+    let playlist = [];
+    let current = null;
+    let lyricLines = [];
+    let fsLyricEls = [];
+    let lyricsFollow = true;
+    let lastLyricIdx = -2;
+    let isPlaying = false;
+    let currentPlatform = 'all';
+    
+    const customSelect = $('platformSelect');
+    const selectTrigger = customSelect.querySelector('.select-trigger');
+    const selectLabel = $('selectLabel');
+    const selectOptions = customSelect.querySelectorAll('.select-option');
+    
+    selectTrigger.onclick = (e) => {
+      e.stopPropagation();
+      customSelect.classList.toggle('open');
+    };
+    selectOptions.forEach(opt => {
+      opt.onclick = (e) => {
+        e.stopPropagation();
+        currentPlatform = opt.dataset.value;
+        selectLabel.textContent = opt.textContent;
+        selectOptions.forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        customSelect.classList.remove('open');
+      };
+    });
+    document.addEventListener('click', () => {
+      customSelect.classList.remove('open');
+      $('fsPlaylistPanel').classList.remove('open');
+    });
+    
+    function toast(msg) {
+      const el = $('toast'); el.textContent = msg; el.classList.add('show');
+      clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+    function fmtTime(s) {
+      if (!isFinite(s)) return '0:00';
+      const m = Math.floor(s / 60); const sec = Math.floor(s % 60);
+      return m + ':' + String(sec).padStart(2, '0');
+    }
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    
+    async function extractThemeColors(coverUrl) {
+      if (!coverUrl) return null;
+      try {
+        const resp = await fetch(coverUrl, { mode: 'cors' });
+        if (!resp.ok) return null;
+        const blob = await resp.blob();
+        const bitmap = await createImageBitmap(blob);
+        const size = 48;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(bitmap, 0, 0, size, size);
+        bitmap.close && bitmap.close();
+        const data = ctx.getImageData(0, 0, size, size).data;
+        const buckets = {};
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+          if (a < 128) continue;
+          const max = Math.max(r, g, b), min = Math.min(r, g, b);
+          const lum = (r + g + b) / 3;
+          const sat = max === 0 ? 0 : (max - min) / max;
+          if (lum < 30 || lum > 220 || sat < 0.15) continue;
+          const key = `${r >> 4}-${g >> 4}-${b >> 4}`;
+          if (!buckets[key]) buckets[key] = { r: 0, g: 0, b: 0, n: 0, score: 0 };
+          const bkt = buckets[key];
+          bkt.r += r; bkt.g += g; bkt.b += b;
+          bkt.n++;
+          bkt.score += sat * (1 - Math.abs(lum - 128) / 128);
+        }
+        const list = Object.values(buckets).filter(b => b.n >= 2);
+        if (!list.length) return null;
+        list.sort((a, b) => b.score - a.score);
+        const picks = [];
+        for (const b of list) {
+          const c = { r: Math.round(b.r / b.n), g: Math.round(b.g / b.n), b: Math.round(b.b / b.n) };
+          if (picks.every(p => colorDist(p, c) > 70)) picks.push(c);
+          if (picks.length >= 2) break;
+        }
+        if (!picks.length) return null;
+        const theme1 = toRgba(darken(picks[0], 0.5), 0.55);
+        const theme2 = picks[1] ? toRgba(darken(picks[1], 0.45), 0.45) : toRgba(darken(picks[0], 0.35), 0.35);
+        return { theme1, theme2 };
+      } catch (e) {
+        return null;
+      }
+    }
+    function colorDist(a, b) {
+      return Math.sqrt((a.r - b.r) ** 2 + (a.g - b.g) ** 2 + (a.b - b.b) ** 2);
+    }
+    function darken(c, f) {
+      return { r: Math.round(c.r * f), g: Math.round(c.g * f), b: Math.round(c.b * f) };
+    }
+    function toRgba(c, a) {
+      return `rgba(${c.r}, ${c.g}, ${c.b}, ${a})`;
+    }
+    async function applyCoverTheme(coverUrl) {
+      const root = document.documentElement;
+      root.style.setProperty('--fs-theme-1', '#12162a');
+      root.style.setProperty('--fs-theme-2', '#1a1f35');
+      if (!coverUrl) return;
+      const colors = await extractThemeColors(coverUrl);
+      if (!colors) return;
+      if (colors.theme1) root.style.setProperty('--fs-theme-1', colors.theme1);
+      if (colors.theme2) root.style.setProperty('--fs-theme-2', colors.theme2);
+    }
+    function buildResultRow(it, idx) {
+      const row = document.createElement('div');
+      row.className = 'result-row';
+      row.dataset.idx = idx;
+      row.innerHTML = `
+        <img class="r-cover" src="${it.cover || ''}" alt="" onerror="this.style.visibility='hidden'"/>
+        <div class="r-info">
+          <div class="r-title">${esc(it.title)}</div>
+          <div class="r-artist">${esc(it.artist || '未知歌手')}</div>
+        </div>
+        <span class="r-badge" style="background:${BADGE_COLOR[it.platform]}">${PLATFORM_LABEL[it.platform]}</span>
+        <div class="r-actions">
+          <button class="icon-btn play-act" title="播放">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.54.84l10.3-6.86a1 1 0 0 0 0-1.68L9.54 4.3A1 1 0 0 0 8 5.14z"/></svg>
+          </button>
+          <button class="icon-btn" title="下载">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><polyline points="7 11 12 16 17 11"/><path d="M5 20h14"/></svg>
+          </button>
+        </div>`;
+      row.addEventListener('click', (e) => {
+        if (e.target.closest('.icon-btn:not(.play-act)')) return;
+        playItem(makePlayable(it), true);
+      });
+      const [playB, dlB] = row.querySelectorAll('.icon-btn');
+      playB.onclick = (e) => { e.stopPropagation(); playItem(makePlayable(it), true); };
+      dlB.onclick = (e) => { e.stopPropagation(); quickDownload(it); };
+      return row;
+    }
+    function appendResultRow(it, idx) {
+      const box = $('results');
+      const ph = box.querySelector('.searching');
+      const row = buildResultRow(it, idx);
+      if (ph) box.insertBefore(row, ph);
+      else box.appendChild(row);
+      $('resultCount').textContent = `共 ${results.length} 首`;
+    }
+    function makePlayable(it) {
+      return { ...it, uid: (it.uid || (Date.now() + Math.random().toString(16).slice(2))) };
+    }
+    function addToPlaylist(it) { playlist.push(it); renderFsPlaylist(); }
+    function renderFsPlaylist() {
+      const body = $('fsPlaylistBody');
+      if (!playlist.length) { body.innerHTML = '<div style="padding:12px;text-align:center;font-size:12px;color:var(--ink-dim);">列表为空</div>'; return; }
+      body.innerHTML = '';
+      playlist.forEach((it, i) => {
+        const row = document.createElement('div');
+        row.className = 'pl-row' + (current && current.uid === it.uid ? ' current' : '');
+        row.innerHTML = `
+          <span class="pl-idx">${i + 1}</span>
+          <div class="pl-info">
+            <div class="pl-title">${esc(it.title)}</div>
+            <div class="pl-artist">${esc(it.artist || '')}</div>
+          </div>`;
+        row.onclick = () => { playItem(it, false); $('fsPlaylistPanel').classList.remove('open'); };
+        body.appendChild(row);
+      });
+    }
+    async function playItem(item, addIfMissing) {
+      if (addIfMissing && !playlist.find(p => p.uid === item.uid)) addToPlaylist(item);
+      current = item;
+      renderFsPlaylist();
+      toast('正在获取音源…');
+      let media;
+      try {
+        media = await resolveMedia(item);
+      } catch (e) {
+        toast('音源解析失败，尝试其他接口…');
+        const alt = await tryAlternateSource(item);
+        if (!alt) { toast('该歌曲暂无可播放音源'); return; }
+        media = alt;
+      }
+      if (!media.audioUrl) { toast('未找到可播放音源'); return; }
+      const finalCover = media.cover || item.cover || '';
+      $('dockCover').src = finalCover;
+      $('dockCover').classList.toggle('show', !!finalCover);
+      $('dockCoverFallback').classList.toggle('hide', !!finalCover);
+      $('dockTitle').textContent = item.title;
+      $('dockArtist').textContent = item.artist || '未知歌手';
+      $('dockArtist').classList.remove('lyric-active');
+      $('dockCoverWrap').classList.add('playing');
+      const dockWrap = $('dockCoverWrap');
+      dockWrap.classList.remove('flip');
+      void dockWrap.offsetWidth;
+      dockWrap.classList.add('flip');
+      $('fsCover').src = finalCover;
+      $('fsCover').classList.toggle('show', !!finalCover);
+      $('fsCoverFallback').classList.toggle('hide', !!finalCover);
+      $('fsTitle').textContent = item.title;
+      $('fsArtist').textContent = item.artist || '未知歌手';
+      applyCoverTheme(finalCover);
+      audio.src = media.audioUrl;
+      try { await audio.play(); } catch (e) { toast('浏览器拦截自动播放，请点▶'); }
+      isPlaying = true; updatePlayBtn();
+      loadLyrics(media.lyricUrl || (item.lyricUrl || ''));
+    }
+    async function tryAlternateSource(item) {
+      const list = PROVIDERS[item.platform] || [];
+      for (const p of list) {
+        if (p.name === item.provider.name) continue;
+        try {
+          const url = `${p.base}?server=${item.platform}&type=search&id=${encodeURIComponent(item.title)}`;
+          const data = await fetchJSON(url);
+          if (!Array.isArray(data)) continue;
+          const hit = data.find(r => r && (r.title || r.name) &&
+            (r.title || r.name).toString().includes(item.title.toString().slice(0, 4)));
+          if (!hit) continue;
+          const norm = normalizeSearchItem(hit, item.platform, p);
+          const media = await resolveMedia(norm);
+          if (media.audioUrl) {
+            item.provider = p; item.audioUrl = media.audioUrl; item.lyricUrl = media.lyricUrl; item.cover = media.cover || item.cover;
+            return media;
+          }
+        } catch (e) {}
+      }
+      return null;
+    }
+    async function loadLyrics(url) {
+      $('dockArtist').textContent = current.artist || '未知歌手';
+      $('dockArtist').classList.remove('lyric-active');
+      $('fsLyrics').innerHTML = '<div class="fs-lyric-line" style="color:var(--ink-dim);text-align:center;"><span class="spin"></span> 加载歌词…</div>';
+      lyricLines = []; fsLyricEls = [];
+      lyricsFollow = true;
+      lastLyricIdx = -2;
+      showLyricReturn(false);
+      let text = '';
+      try { text = await getLyricText(url); } catch (e) {}
+      lyricLines = parseLRC(text);
+      const fsBox = $('fsLyrics');
+      if (!lyricLines.length) {
+        fsBox.innerHTML = '<div class="fs-lyric-line" style="color:var(--ink-dim);text-align:center;">暂无歌词 / 纯音乐</div>';
+        return;
+      }
+      fsBox.innerHTML = '';
+      lyricLines.forEach((l, i) => {
+        const d = document.createElement('div');
+        d.className = 'fs-lyric-line future'; d.textContent = l.txt;
+        d.onclick = () => {
+          if (isFinite(audio.duration)) audio.currentTime = l.t;
+          lyricsFollow = true;
+          showLyricReturn(false);
+          lastLyricIdx = -2;
+          syncFsLyrics(l.t);
+        };
+        fsBox.appendChild(d); fsLyricEls.push(d);
+      });
+      syncFsLyrics(audio.currentTime || 0);
+    }
+    function updatePlayBtn() {
+      $('playBtn').innerHTML = isPlaying ? ICON_PAUSE : ICON_PLAY;
+      $('fsPlayBtn').innerHTML = isPlaying ? FS_ICON_PAUSE : FS_ICON_PLAY;
+      $('fullscreenPlayer').classList.toggle('is-playing', isPlaying);
+    }
+    audio.addEventListener('timeupdate', () => {
+      const t = audio.currentTime;
+      const dur = audio.duration;
+      $('fsCurTime').textContent = fmtTime(t);
+      if (isFinite(dur)) $('fsSeek').value = (t / dur) * 100;
+      syncFsLyrics(t);
+    });
+    audio.addEventListener('loadedmetadata', () => { $('fsDurTime').textContent = fmtTime(audio.duration); });
+    audio.addEventListener('play', () => { isPlaying = true; updatePlayBtn(); $('dockCoverWrap').classList.add('playing'); });
+    audio.addEventListener('pause', () => { isPlaying = false; updatePlayBtn(); $('dockCoverWrap').classList.remove('playing'); });
+    audio.addEventListener('ended', () => nextTrack());
+    audio.addEventListener('error', () => { if (current) toast('播放出错，尝试切换音源…'); });
+    function showLyricReturn(show) {
+      const b = $('lyricsReturn');
+      if (b) b.classList.toggle('show', !!show);
+    }
+    function scrollLyricsTo(el) {
+      if (!el) return;
+      const box = $('fsLyrics');
+      const top = el.offsetTop - box.clientHeight / 2 + el.clientHeight / 2;
+      box.scrollTo({ top, behavior: 'smooth' });
+    }
+    function pauseLyricFollow() {
+      if (!lyricsFollow || !lyricLines.length) return;
+      const box = $('fsLyrics');
+      if (!box || box.scrollHeight <= box.clientHeight + 4) return;
+      lyricsFollow = false;
+      showLyricReturn(true);
+    }
+    function resumeLyricFollow(scroll) {
+      lyricsFollow = true;
+      showLyricReturn(false);
+      if (scroll && lastLyricIdx >= 0 && fsLyricEls[lastLyricIdx]) {
+        scrollLyricsTo(fsLyricEls[lastLyricIdx]);
+      }
+    }
+    function syncFsLyrics(t) {
+      if (!lyricLines.length) return;
+      let idx = -1;
+      for (let i = 0; i < lyricLines.length; i++) {
+        if (t >= lyricLines[i].t) idx = i; else break;
+      }
+      fsLyricEls.forEach((el, i) => {
+        const isActive = i === idx;
+        el.classList.toggle('active', isActive);
+        el.classList.toggle('past', i < idx);
+        el.classList.toggle('future', i > idx);
+      });
+      if (idx >= 0 && lyricLines[idx]) {
+        $('dockArtist').textContent = lyricLines[idx].txt;
+        $('dockArtist').classList.add('lyric-active');
+      }
+      if (idx !== lastLyricIdx) {
+        lastLyricIdx = idx;
+        if (lyricsFollow && idx >= 0 && fsLyricEls[idx]) scrollLyricsTo(fsLyricEls[idx]);
+      }
+    }
+    // 只有真正的用户操作才暂停自动跟随，程序滚动的 scroll 事件不再误触发
+    (function initLyricFollowMode() {
+      const box = $('fsLyrics');
+      if (!box) return;
+      box.addEventListener('wheel', pauseLyricFollow, { passive: true });
+      box.addEventListener('touchmove', pauseLyricFollow, { passive: true });
+      box.addEventListener('keydown', (e) => {
+        if (/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/.test(e.key)) pauseLyricFollow();
+      }, { passive: true });
+      const ret = $('lyricsReturn');
+      if (ret) {
+        ret.addEventListener('click', (e) => {
+          e.stopPropagation();
+          resumeLyricFollow(true);
+        });
+      }
+    })();
+    $('playBtn').onclick = () => { if (!audio.src) { if (current) audio.play(); return; } audio.paused ? audio.play() : audio.pause(); };
+    $('prevBtn').onclick = () => prevTrack();
+    $('nextBtn').onclick = () => nextTrack();
+    
+    $('expandBtn').onclick = () => openFullscreen();
+    
+    $('fsPlayBtn').onclick = () => { if (!audio.src) { if (current) audio.play(); return; } audio.paused ? audio.play() : audio.pause(); };
+    $('fsPrevBtn').onclick = () => prevTrack();
+    $('fsNextBtn').onclick = () => nextTrack();
+    $('fsSeek').oninput = e => { if (isFinite(audio.duration)) audio.currentTime = (e.target.value / 100) * audio.duration; };
+    $('fsVolume').oninput = e => { audio.volume = +e.target.value; };
+    
+    // 全屏控制栏里的按钮
+    $('fsListBtn').onclick = (e) => { e.stopPropagation(); $('fsPlaylistPanel').classList.toggle('open'); };
+    $('fsCollapseBtn').onclick = () => closeFullscreen();
+    $('fsPlaylistClose').onclick = () => $('fsPlaylistPanel').classList.remove('open');
+    
+    // ===== 封面飞行：缩略图 ↔ 全屏封面（Win8 应用展开式 3D 翻转） =====
+    const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let coverFlight = null;
+
+    function endCoverFlight() {
+      if (!coverFlight) return;
+      const { anim, clone } = coverFlight;
+      coverFlight = null;
+      try { anim.cancel(); } catch (e) {}
+      if (clone && clone.parentNode) clone.remove();
+    }
+
+    function runCoverFlight(fromRect, toRect, src, opening, onDone) {
+      endCoverFlight();
+      const base = opening ? toRect : fromRect;
+      const small = opening ? fromRect : toRect;
+      if (!src || base.width < 4 || base.height < 4 || REDUCED_MOTION.matches) {
+        onDone && onDone();
+        return;
+      }
+
+      const clone = document.createElement('div');
+      clone.className = 'cover-fly';
+      clone.style.left = base.left + 'px';
+      clone.style.top = base.top + 'px';
+      clone.style.width = base.width + 'px';
+      clone.style.height = base.height + 'px';
+      const img = document.createElement('img');
+      img.alt = '';
+      img.src = src;
+      clone.appendChild(img);
+      document.body.appendChild(clone);
+
+      if (typeof clone.animate !== 'function') {
+        clone.remove();
+        onDone && onDone();
+        return;
+      }
+
+      const sx = Math.max(0.04, small.width / base.width);
+      const sy = Math.max(0.04, small.height / base.height);
+      const dx = (small.left + small.width / 2) - (base.left + base.width / 2);
+      const dy = (small.top + small.height / 2) - (base.top + base.height / 2);
+      const stops = [0, 0.14, 0.55, 0.82, 1];
+      const rots = [-96, -88, -26, 5, 0];
+      let frames = stops.map((p, i) => {
+        return {
+          offset: p,
+          transform:
+            `translate3d(${(dx * (1 - p)).toFixed(2)}px, ${(dy * (1 - p)).toFixed(2)}px, 0) ` +
+            `scale(${(sx + (1 - sx) * p).toFixed(4)}, ${(sy + (1 - sy) * p).toFixed(4)}) ` +
+            `rotateY(${rots[i]}deg)`
+        };
+      });
+      if (!opening) {
+        frames = frames.map(f => ({ offset: 1 - f.offset, transform: f.transform })).reverse();
+      }
+
+      const anim = clone.animate(frames, {
+        duration: opening ? 700 : 600,
+        easing: 'cubic-bezier(0.42, 0, 0.25, 1)',
+        fill: 'both'
+      });
+      coverFlight = { anim, clone };
+      anim.onfinish = () => {
+        if (!coverFlight || coverFlight.anim !== anim) return;
+        coverFlight = null;
+        clone.remove();
+        onDone && onDone();
+      };
+    }
+
+    function hasArtwork() {
+      const img = $('fsCover');
+      return img.classList.contains('show') && !!img.getAttribute('src');
+    }
+
+    function openFullscreen() {
+      if (!current) { toast('请先播放一首歌'); return; }
+      const el = $('fullscreenPlayer');
+      if (el.classList.contains('open') && !el.classList.contains('closing')) return;
+      endCoverFlight();
+      el.classList.remove('closing', 'cover-settling');
+      $('coverTilt').classList.remove('flight-hidden');
+
+      const fly = hasArtwork() && $('dockCover').classList.contains('show');
+      let from = null;
+      if (fly) from = $('dockCoverWrap').getBoundingClientRect();
+
+      if (fly) el.classList.add('flying');
+      el.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      if (isFinite(audio.duration)) $('fsSeek').value = (audio.currentTime / audio.duration) * 100;
+      lyricsFollow = true;
+      showLyricReturn(false);
+      lastLyricIdx = -2;
+      syncFsLyrics(audio.currentTime || 0);
+
+      if (!fly) return;
+      const src = $('fsCover').getAttribute('src');
+      el.classList.add('cover-settling');
+      $('coverTilt').classList.add('flight-hidden');
+      void el.offsetWidth;
+      const to = $('fsCoverStage').getBoundingClientRect();
+      runCoverFlight(from, to, src, true, () => {
+        el.classList.remove('flying', 'cover-settling');
+        $('coverTilt').classList.remove('flight-hidden');
+      });
+    }
+
+    function closeFullscreen() {
+      const el = $('fullscreenPlayer');
+      if (!el.classList.contains('open') || el.classList.contains('closing')) return;
+      endCoverFlight();
+
+      if (!hasArtwork()) {
+        el.classList.add('closing');
+        let isClosed = false;
+        const finishClose = () => {
+          if (isClosed || !el.classList.contains('closing')) return;
+          isClosed = true;
+          el.classList.remove('open');
+          el.classList.remove('closing');
+          document.body.style.overflow = '';
+          $('fsPlaylistPanel').classList.remove('open');
+        };
+        el.addEventListener('transitionend', finishClose, { once: true });
+        setTimeout(finishClose, 500);
+        return;
+      }
+
+      const from = $('fsCoverStage').getBoundingClientRect();
+      const to = $('dockCoverWrap').getBoundingClientRect();
+      const src = $('fsCover').getAttribute('src');
+      $('coverTilt').classList.add('flight-hidden');
+      el.classList.add('flying', 'closing', 'cover-settling');
+      runCoverFlight(from, to, src, false, () => {
+        el.classList.remove('open', 'closing', 'flying', 'cover-settling');
+        $('coverTilt').classList.remove('flight-hidden');
+        document.body.style.overflow = '';
+        $('fsPlaylistPanel').classList.remove('open');
+      });
+    }
+    
+    function idxOfCurrent() { return playlist.findIndex(p => current && p.uid === current.uid); }
+    function nextTrack() {
+      if (!playlist.length) return;
+      let i = idxOfCurrent(); i = (i + 1) % playlist.length;
+      playItem(playlist[i], false);
+    }
+    function prevTrack() {
+      if (!playlist.length) return;
+      let i = idxOfCurrent(); i = (i - 1 + playlist.length) % playlist.length;
+      playItem(playlist[i], false);
+    }
+    async function quickDownload(item) {
+      toast('准备下载…');
+      let media;
+      try { media = await resolveMedia(item); } catch (e) { media = { audioUrl: item.audioUrl }; }
+      const url = media.audioUrl || item.audioUrl;
+      if (!url) { toast('无可下载音源'); return; }
+      try {
+        const resp = await fetch(url, { headers: { 'User-Agent': UA } });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const blob = await resp.blob();
+        const obj = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = obj; a.download = sanitize(item.title) + '.mp3';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(obj), 60000);
+        toast('已开始下载：' + item.title);
+      } catch (e) {
+        window.open(url, '_blank');
+        toast('已在新标签页打开音源（浏览器可能限制直接下载）');
+      }
+    }
+    function sanitize(s) { return String(s || 'music').replace(/[\\/:*?"<>|]/g, '_').slice(0, 60); }
+    
+    async function loadEmptyState() {
+      const el = $('resultsEmpty');
+      const fallbacks = [
+        { lines: '我说你是人间的四月天；\n笑响点亮了四面风；\n轻灵在春的光艳中交舞着变。', author: '林徽因', work: '你是人间的四月天' },
+        { lines: '我抚摸了一下那小小的紫色的花舱，\n那里满装生命的酒酿，\n它张满了帆，在这闪光的花的河流上航行。', author: '宗璞', work: '紫藤萝瀑布' },
+        { lines: '微风过处\n送来缕缕清香\n仿佛远处高楼上渺茫的歌声似的', author: '朱自清', work: '荷塘月色' }
+      ];
+      const showFallback = () => {
+        const poem = fallbacks[Math.floor(Math.random() * fallbacks.length)];
+        const attrib = poem.work ? `${poem.author}《${poem.work}》` : poem.author;
+        el.innerHTML = `
+          <div class="poem-lines">${esc(poem.lines)}</div>
+          <div class="poem-author">—— ${esc(attrib)}</div>`;
+      };
+      const pick = (text, author, origin) => {
+        const attrib = author && origin ? `${author}《${origin}》` : (author || origin || '佚名');
+        return { text, attrib };
+      };
+      const requests = [
+        fetchJSON('https://v1.jinrishici.com/all.json?t=' + Date.now(), 2600).then(d => {
+          if (!d || !d.content) throw new Error('no poem');
+          return pick(String(d.content).replace(/，/g, '，\n'), d.author, d.origin);
+        }),
+        fetchJSON('https://international.v1.hitokoto.cn/?c=i&encode=json&t=' + Date.now(), 2600).then(d => {
+          if (!d || !d.hitokoto) throw new Error('no poem');
+          return pick(String(d.hitokoto), d.from_who, d.from);
+        })
+      ];
+      try {
+        const poem = await Promise.any(requests);
+        el.innerHTML = `
+          <div class="poem-lines">${esc(poem.text)}</div>
+          <div class="poem-author">—— ${esc(poem.attrib)}</div>`;
+      } catch (e) {
+        showFallback();
+      }
+    }
+    
+    async function doSearch() {
+      const kw = $('searchInput').value.trim();
+      if (!kw) { toast('请输入搜索关键词'); return; }
+      const platforms = currentPlatform === 'all' ? ['netease', 'kugou', 'tencent'] : [currentPlatform];
+      results = [];
+      const box = $('results');
+      box.innerHTML = `<div class="searching"><div class="glow-text">正在检索「<span class="kw">${esc(kw)}</span>」的结果…</div></div>`;
+      $('resultCount').textContent = '';
+      await sleep(650);
+      await Promise.all(platforms.map(async p => {
+        try {
+          const { items } = await searchPlatform(p, kw);
+          if (items && items.length) {
+            for (const it of items) { results.push(it); appendResultRow(it, results.length - 1); }
+          }
+        } catch (e) {}
+      }));
+      const ph = box.querySelector('.searching');
+      if (ph) {
+        if (!results.length) {
+          box.innerHTML = '<div class="empty-state">没有找到结果，换个关键词或平台试试</div>';
+          toast('未找到结果，可能是接口暂不可用');
+        } else {
+          ph.remove();
+        }
+      }
+    }
+    $('searchBtn').onclick = doSearch;
+    $('searchInput').addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+    
+    // ===== 3D 视差：全屏封面随指针倾斜 =====
+    (function initCoverTilt() {
+      const stage = $('fsCoverStage');
+      const tilt = $('coverTilt');
+      if (!stage || !tilt) return;
+      let raf = 0, tx = 0, ty = 0;
+      const apply = () => {
+        raf = 0;
+        tilt.style.setProperty('--tilt-x', tx.toFixed(2) + 'deg');
+        tilt.style.setProperty('--tilt-y', ty.toFixed(2) + 'deg');
+      };
+      const schedule = () => { if (!raf) raf = requestAnimationFrame(apply); };
+      stage.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return;
+        const r = stage.getBoundingClientRect();
+        const px = Math.max(-1, Math.min(1, (e.clientX - r.left) / r.width - 0.5));
+        const py = Math.max(-1, Math.min(1, (e.clientY - r.top) / r.height - 0.5));
+        ty = px * 18;
+        tx = -py * 14;
+        schedule();
+      });
+      const reset = () => { tx = 0; ty = 0; schedule(); };
+      stage.addEventListener('pointerleave', reset);
+      stage.addEventListener('pointercancel', reset);
+    })();
+
+    // ===== 3D 视差：搜索结果封面跟随指针 =====
+    (function initRowTilt() {
+      const box = $('results');
+      if (!box) return;
+      box.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return;
+        const row = e.target.closest('.result-row');
+        if (!row) return;
+        const cover = row.querySelector('.r-cover');
+        if (!cover) return;
+        const r = row.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        cover.style.setProperty('--c-y', (px * 28).toFixed(2) + 'deg');
+        cover.style.setProperty('--c-x', (-py * 22).toFixed(2) + 'deg');
+      });
+      box.addEventListener('pointerout', (e) => {
+        const row = e.target.closest('.result-row');
+        if (!row || (e.relatedTarget && row.contains(e.relatedTarget))) return;
+        const cover = row.querySelector('.r-cover');
+        if (!cover) return;
+        cover.style.setProperty('--c-y', '0deg');
+        cover.style.setProperty('--c-x', '0deg');
+      });
+    })();
+
+    // ===== 按钮：内部鼠标炫光 + Win10 式 3D 倾斜（不是缩放） =====
+    (function initButtonEffects() {
+      const SELECTOR = '.search-box button, .select-trigger, .icon-btn, .dock-btn, .fs-btn, .lyric-return';
+      const rectCache = new WeakMap();
+      let activeBtn = null, pressStarted = 0, releaseTimer = 0;
+
+      const boxOf = (btn) => {
+        let r = rectCache.get(btn);
+        if (!r) {
+          r = btn.getBoundingClientRect();
+          if (!r.width || !r.height) return null;
+          rectCache.set(btn, r);
+        }
+        return r;
+      };
+      const mark = (btn, x, y) => {
+        const r = boxOf(btn);
+        if (!r) return null;
+        const px = Math.max(-1, Math.min(1, ((x - r.left) / r.width) * 2 - 1));
+        const py = Math.max(-1, Math.min(1, ((y - r.top) / r.height) * 2 - 1));
+        btn.style.setProperty('--mx', ((px + 1) * 50).toFixed(1) + '%');
+        btn.style.setProperty('--my', ((py + 1) * 50).toFixed(1) + '%');
+        return { px, py };
+      };
+      const tiltTo = (btn, px, py, k) => {
+        btn.style.setProperty('--ry', (px * k).toFixed(2) + 'deg');
+        btn.style.setProperty('--rx', (-py * k * 0.8).toFixed(2) + 'deg');
+      };
+
+      document.addEventListener('pointerover', (e) => {
+        const btn = e.target.closest(SELECTOR);
+        if (btn && !rectCache.has(btn)) rectCache.set(btn, btn.getBoundingClientRect());
+      }, { passive: true });
+
+      document.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return;
+        const btn = e.target.closest(SELECTOR);
+        if (!btn) return;
+        const g = mark(btn, e.clientX, e.clientY);
+        if (g && !btn.classList.contains('btn-pressing')) tiltTo(btn, g.px, g.py, 8);
+      }, { passive: true });
+
+      document.addEventListener('pointerout', (e) => {
+        const btn = e.target.closest(SELECTOR);
+        if (!btn) return;
+        if (e.relatedTarget && btn.contains(e.relatedTarget)) return;
+        rectCache.delete(btn);
+        if (btn.classList.contains('btn-pressing')) return;
+        btn.style.setProperty('--rx', '0deg');
+        btn.style.setProperty('--ry', '0deg');
+      }, { passive: true });
+
+      const releaseBtn = (btn) => {
+        if (!btn) return;
+        btn.classList.remove('btn-pressing');
+        btn.style.setProperty('--rx', '0deg');
+        btn.style.setProperty('--ry', '0deg');
+        btn.style.removeProperty('--press');
+      };
+
+      document.addEventListener('pointerdown', (e) => {
+        if (e.button > 0) return;
+        const btn = e.target.closest(SELECTOR);
+        if (!btn) return;
+        if (activeBtn && activeBtn !== btn) {
+          clearTimeout(releaseTimer);
+          releaseBtn(activeBtn);
+        }
+        const g = mark(btn, e.clientX, e.clientY);
+        if (!g) return;
+        tiltTo(btn, g.px, g.py, 22);
+        btn.classList.add('btn-pressing');
+        activeBtn = btn;
+        pressStarted = performance.now();
+      }, { passive: true });
+
+      const finishPress = () => {
+        if (!activeBtn) return;
+        const btn = activeBtn;
+        const wait = Math.max(0, 220 - (performance.now() - pressStarted));
+        activeBtn = null;
+        clearTimeout(releaseTimer);
+        releaseTimer = setTimeout(() => releaseBtn(btn), wait);
+      };
+      document.addEventListener('pointerup', finishPress, { passive: true });
+      document.addEventListener('pointercancel', finishPress, { passive: true });
+      window.addEventListener('blur', () => {
+        if (activeBtn) { const b = activeBtn; activeBtn = null; clearTimeout(releaseTimer); releaseBtn(b); }
+      });
+    })();
+
+    loadEmptyState();
+    
+    let touchStartY = 0;
+    $('fullscreenPlayer').addEventListener('touchstart', (e) => {
+      if (e.target.closest('.fs-lyrics-scroll, .fs-controls, .fs-topbar, .fs-playlist-btn, .fs-playlist-panel, .lyric-return')) return;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+    $('fullscreenPlayer').addEventListener('touchmove', (e) => {
+      if (e.target.closest('.fs-lyrics-scroll, .fs-controls, .fs-topbar, .fs-playlist-btn, .fs-playlist-panel, .lyric-return')) return;
+      const dy = e.touches[0].clientY - touchStartY;
+      if (dy > 80) { closeFullscreen(); touchStartY = 0; }
+    }, { passive: true });
+  </script>
+</body>
+</html>
